@@ -1,2 +1,2 @@
 # Filmes
-Uma plataforma de informações e avaliações sobre filmes
+Essa plataforma vai permitir com que você avalie seus filmes preferidos
