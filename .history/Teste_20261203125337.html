@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineReview - Avaliação de Filmes</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101014;
+    color: white;
+    padding: 30px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: #e63946;
+    font-size: 38px;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 10px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+input, select, textarea {
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #333;
+    background: #202027;
+    color: white;
+    outline: none;
+}
+
+#pesquisa {
+    flex: 1;
+    min-width: 200px;
+}
+
+button {
+    background: #e63946;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #b92532;
+}
+
+.tabela {
+    overflow-x: auto;
+    background: #1b1b22;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #292932;
+    color: #e63946;
+    padding: 15px;
+    text-align: left;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #333;
+}
+
+tr:hover {
+    background: #25252d;
+}
+
+.estrelas {
+    color: #ffc107;
+    font-size: 20px;
+}
+
+.formulario {
+    margin-top: 30px;
+    padding: 22px;
+    background: #1b1b22;
+    border-radius: 12px;
+}
+
+.formulario h2 {
+    margin-bottom: 18px;
+    color: #e63946;
+}
+
+.formulario input,
+.formulario select,
+.formulario textarea {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.excluir {
+    background: #555;
+    padding: 8px 10px;
+}
+
+.excluir:hover {
+    background: #333;
+}
+
+footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎬 CineReview</h1>
+    <p>Seu espaço para avaliar e descobrir grandes filmes.</p>
+</header>
+
+<div class="container">
+
+    <div class="topo">
+        <input
+            type="text"
+            id="pesquisa"
+            placeholder="🔎 Pesquisar filme..."
+            oninput="filtrarFilmes()"
+        >
+        <select id="filtroGenero" onchange="filtrarFilmes()">
+            <option value="">Todos os gêneros</option>
+            <option>Ação</option>
+            <option>Drama</option>
+            <option>Comédia</option>
+            <option>Ficção</option>
+            <option>Terror</option>
+            <option>Animação</option>
+        </select>
+    </div>
+
+    <div class="tabela">
+        <table>
+            <thead>
+                <tr>
+                    <th>Filme</th>
+                    <th>Gênero</th>
+                    <th>Ano</th>
+                    <th>Avaliação</th>
+                    <th>Comentário</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+
+            <tbody id="listaFilmes"></tbody>
+        </table>
+    </div>
+
+    <div class="formulario">
+        <h2>Adicionar avaliação</h2>
+
+        <input type="text" id="nome" placeholder="Nome do filme">
+
+        <select id="genero">
+            <option value="">Selecione o gênero</option>
+            <option>Ação</option>
+            <option>Drama</option>
+            <option>Comédia</option>
+            <option>Ficção</option>
+            <option>Terror</option>
+            <option>Animação</option>
+        </select>
+
+        <input type="number" id="ano" placeholder="Ano de lançamento"
+        min="1888" max="2100">
+
+        <select id="nota">
+            <option value="5">★★★★★ - Excelente</option>
+            <option value="4">★★★★☆ - Muito bom</option>
+            <option value="3">★★★☆☆ - Bom</option>
+            <option value="2">★★☆☆☆ - Ruim</option>
+            <option value="1">★☆☆☆☆ - Muito ruim</option>
+        </select>
+
+        <textarea id="comentario" placeholder="Escreva seu comentário..."
+        rows="3"></textarea>
+
+        <button onclick="adicionarFilme()">Adicionar filme</button>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 CineReview - Desenvolvido para amantes de cinema.</p>
+</footer>
+
+<script>
+
+let filmes = [
+    {
+        nome: "Interestelar",
+        genero: "Ficção",
+        ano: 2014,
+        nota: 5,
+        comentario: "Uma obra-prima da ficção científica."
+    },
+    {
+        nome: "Batman: O Cavaleiro das Trevas",
+        genero: "Ação",
+        ano: 2008,
+        nota: 5,
+        comentario: "Um dos melhores filmes de herói."
+    },
+    {
+        nome: "O Poderoso Chefão",
+        genero: "Drama",
+        ano: 1972,
+        nota: 5,
+        comentario: "História e atuação incríveis."
+    }
+];
+
+function mostrarFilmes(lista = filmes) {
+    const tabela = document.getElementById("listaFilmes");
+    tabela.innerHTML = "";
+
+    lista.forEach((filme) => {
+        const linha = document.createElement("tr");
+
+        const nome = document.createElement("td");
+        nome.textContent = filme.nome;
+
+        const genero = document.createElement("td");
+        genero.textContent = filme.genero;
+
+        const ano = document.createElement("td");
+        ano.textContent = filme.ano;
+
+        const nota = document.createElement("td");
+        nota.className = "estrelas";
+        nota.textContent = "★".repeat(filme.nota) +
+                           "☆".repeat(5 - filme.nota);
+
+        const comentario = document.createElement("td");
+        comentario.textContent = filme.comentario;
+
+        const acao = document.createElement("td");
+        const botao = document.createElement("button");
+        botao.textContent = "Excluir";
+        botao.className = "excluir";
+
+        botao.onclick = () => {
+            filmes.splice(filmes.indexOf(filme), 1);
+            filtrarFilmes();
+        };
+
+        acao.appendChild(botao);
+
+        [nome, genero, ano, nota, comentario, acao]
+            .forEach(celula => linha.appendChild(celula));
+
+        tabela.appendChild(linha);
+    });
+}
+
+function adicionarFilme() {
+    const nome = document.getElementById("nome").value.trim();
+    const genero = document.getElementById("genero").value;
+    const ano = Number(document.getElementById("ano").value);
+    const nota = Number(document.getElementById("nota").value);
+    const comentario = document.getElementById("comentario").value.trim();
+
+    if (!nome || !genero || !ano || ano < 1888 ||
+        ano > 2100 || !comentario) {
+        alert("Preencha todos os campos corretamente!");
+        return;
+    }
+
+    filmes.push({
+        nome,
+        genero,
+        ano,
+        nota,
+        comentario
+    });
+
+    document.getElementById("nome").value = "";
+    document.getElementById("genero").value = "";
+    document.getElementById("ano").value = "";
+    document.getElementById("comentario").value = "";
+
+    filtrarFilmes();
+
+    alert("Filme adicionado com sucesso!");
+}
+
+function filtrarFilmes() {
+    const busca = document.getElementById("pesquisa")
+        .value.toLowerCase();
+
+    const genero = document.getElementById("filtroGenero").value;
+
+    const filtrados = filmes.filter(filme =>
+        filme.nome.toLowerCase().includes(busca) &&
+        (genero === "" || filme.genero === genero)
+    );
+
+    mostrarFilmes(filtrados);
+}
+
+mostrarFilmes();
+
+</script>
+
+</body>
+</html>
